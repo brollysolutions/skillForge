@@ -6,7 +6,7 @@ A Django + React application for trainer-managed assessments, secure Python codi
 
 For **https://brollysolutions.in/skillforge/**, use [the Docker deployment guide](docs/docker-deployment.md).
 The root `docker-compose.yml` builds the frontend/gateway and Django API, preserves
-SQLite and uploads in named volumes, and publishes only **127.0.0.1:3840**. Your
+SQLite and uploads in named volumes, and publishes only **127.0.0.1:3850**. Your
 existing HTTPS proxy forwards `/skillforge/` to that port. Configure the root
 `.env` with `python3 scripts/init-docker-env.py` before starting the stack.
 

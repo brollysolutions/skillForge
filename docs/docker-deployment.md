@@ -1,9 +1,8 @@
 # Docker deployment: brollysolutions.in/skillforge
 
 This stack runs the React site and gateway in `web`, and Django/Waitress in `api`.
-The web gateway publishes on `127.0.0.1:3840`, matching the running SkillForge
-container in the supplied Docker listing. On an existing installation, check
-that the root `.env` sets `SKILLFORGE_HTTP_PORT=3840` before recreating the web
+The web gateway publishes on `127.0.0.1:3850` by default. On an existing installation, check
+that the root `.env` sets `SKILLFORGE_HTTP_PORT=3850` before recreating the web
 container. On a fresh installation, verify that the port is available first.
 
 ## 1. Copy and configure
@@ -15,7 +14,7 @@ the following on the Linux server from the SkillForge directory:
 ```bash
 cd /root/skillforge-ai
 docker compose version
-ss -ltnp '( sport = :3840 )'
+ss -ltnp '( sport = :3850 )'
 python3 scripts/init-docker-env.py
 nano .env
 ```
@@ -24,7 +23,7 @@ The initializer generates a Django secret and preserves any existing `.env`.
 Keep that file private and backed up. Set `GROQ_API_KEY` and `GEMINI_API_KEY` in
 the root `.env` for Docker. Local development uses `backend/.env`, which is
 excluded from the images and release. Single-quote values containing `$` or `#`.
-If a different service occupies port 3840, set `SKILLFORGE_HTTP_PORT` and the
+If a different service occupies port 3850, set `SKILLFORGE_HTTP_PORT` and the
 host proxy upstream to the same free port.
 
 ## 2. Build and start
@@ -33,8 +32,8 @@ host proxy upstream to the same free port.
 docker compose config --quiet
 docker compose up -d --build --wait --wait-timeout 180
 docker compose ps
-curl -fsS -H 'Host: brollysolutions.in' http://127.0.0.1:3840/skillforge/api/health/
-curl -I -H 'Host: brollysolutions.in' http://127.0.0.1:3840/skillforge/login
+curl -fsS -H 'Host: brollysolutions.in' http://127.0.0.1:3850/skillforge/api/health/
+curl -I -H 'Host: brollysolutions.in' http://127.0.0.1:3850/skillforge/login
 ```
 
 ## 3. Configure the HTTPS proxy
@@ -48,7 +47,7 @@ It contains these two locations and the required upload limits and timeouts:
 ```nginx
 location = /skillforge { return 308 /skillforge/; }
 location ^~ /skillforge/ {
-    proxy_pass http://127.0.0.1:3840;
+    proxy_pass http://127.0.0.1:3850;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -72,7 +71,7 @@ sudo systemctl reload nginx
 ```
 
 **Host Caddy:** add a path-specific `handle /skillforge/*` with
-`reverse_proxy 127.0.0.1:3840` and an exact `/skillforge` redirect inside the
+`reverse_proxy 127.0.0.1:3850` and an exact `/skillforge` redirect inside the
 existing domain block. Preserve the site's existing catch-all route. Use
 `handle`, not `handle_path`, because the full prefix must reach the container.
 Validate the complete Caddyfile before reloading that existing service.
@@ -82,7 +81,7 @@ not the host. Attach that proxy to the `skillforge_default` Docker network and
 persist the external-network attachment in its own Compose configuration; use
 `http://skillforge-gateway:8080`, the gateway's unique network alias. Keep the
 proxy's other networks attached. Do not publish the API or
-change this stack to expose port 3840 publicly just to work around routing.
+change this stack to expose port 3850 publicly just to work around routing.
 
 ## 4. Verify public routing and the classroom flow
 

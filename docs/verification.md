@@ -40,7 +40,7 @@ The sections below record earlier verification history.
 ## Completed in this workspace
 
 - Docker deployment files added for the `/skillforge/` subpath: non-root API and
-  gateway images, loopback-only port 3840, named persistent volumes, health-gated
+  gateway images, loopback-only port 3850, named persistent volumes, health-gated
   startup, and host proxy instructions. YAML parsing and configuration invariants
   passed. Environment initialization generated a strong secret and preserved an
   existing file on a second run. The new npm lockfile matches the manifest and

@@ -1,7 +1,7 @@
 # Deploy at https://brollysolutions.in/skillforge/
 
 For the existing Docker server, follow [Docker deployment](docker-deployment.md),
-which uses host port **3840**. The instructions below are the alternative systemd
+which uses host port **3850**. The instructions below are the alternative systemd
 installation; do not combine its port 8010 proxy template with the Docker stack.
 
 ## Status and hosting requirement
